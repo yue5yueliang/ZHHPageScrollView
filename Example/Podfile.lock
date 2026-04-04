@@ -1,0 +1,23 @@
+PODS:
+  - JXSegmentedView (1.4.1)
+  - ZHHPageScrollView (0.0.1)
+
+DEPENDENCIES:
+  - JXSegmentedView
+  - ZHHPageScrollView (from `../`)
+
+SPEC REPOS:
+  trunk:
+    - JXSegmentedView
+
+EXTERNAL SOURCES:
+  ZHHPageScrollView:
+    :path: "../"
+
+SPEC CHECKSUMS:
+  JXSegmentedView: cd73555ce2134d1656db2cb383ba9c2f36fb5078
+  ZHHPageScrollView: 8aab2f89185736c54b8d88d0aa371a3d2d42e719
+
+PODFILE CHECKSUM: f44af5677e3909d49f8083b2379a65610b804deb
+
+COCOAPODS: 1.16.2

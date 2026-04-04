@@ -1,0 +1,17 @@
+use_frameworks!
+
+##忽略.cocoapods中多个specs源引起的警告问题
+install! 'cocoapods', :warn_for_unused_master_specs_repo => false
+
+platform :ios, '15.0'
+
+target 'ZHHPageScrollView_Example' do
+  pod 'ZHHPageScrollView', :path => '../'
+  pod 'JXSegmentedView'
+
+  target 'ZHHPageScrollView_Tests' do
+    inherit! :search_paths
+
+    
+  end
+end
