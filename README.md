@@ -26,7 +26,7 @@
 
 | Example 工程（透明导航栏 + 头图 + 分段 + 列表） | 业务场景参考（个人中心 + 吸顶 Tab + 内容区） |
 | :---: | :---: |
-| ![Example 分页吸顶演示](screenshots/example_demo_paging_sticky_header.png) | ![个人中心等吸顶分页场景](screenshots/example_scene_profile_sticky_tabs.png) |
+| <img src="screenshots/example_demo_paging_sticky_header.png" alt="Example 分页吸顶演示" width="360" /> | <img src="screenshots/example_scene_profile_sticky_tabs.png" alt="个人中心等吸顶分页场景" width="360" /> |
 
 ## 系统要求
 
@@ -44,13 +44,6 @@
 pod 'ZHHPageScrollView', '~> 0.0.1'
 # 或指定版本
 # pod 'ZHHPageScrollView', '0.0.1'
-```
-
-然后执行：
-
-```bash
-cd /path/to/your/project
-pod install
 ```
 
 若**本地调试本仓库**，可在 Example 同级或按需调整路径：
