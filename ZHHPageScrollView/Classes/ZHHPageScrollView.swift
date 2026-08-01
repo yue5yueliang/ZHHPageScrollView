@@ -320,11 +320,9 @@ open class ZHHPageScrollView: UIView {
     
     /// 刷新分段视图高度变化后的列表容器位置
     public func refreshSegmentedView() {
-        if shouldLazyLoadListView() {
-            if let segmentedView = delegate.segmentedView?(in: self) {
-                listContainerView.frame.origin.y = segmentedView.frame.height
-            }
-        }
+        guard shouldLazyLoadListView() else { return }
+        let segmentedView = delegate.segmentedView?(in: self)
+        listContainerView.frame.origin.y = segmentedView?.frame.height ?? 0
     }
     
     /// 重新加载列表数据并重置滚动状态依赖数据
@@ -695,18 +693,18 @@ open class ZHHPageScrollView: UIView {
     }
     
     /// 配置 pageView 内部的 segmented 与列表容器布局
+    /// 无 `segmentedView` 时仍挂载 `listContainerView`（分段高度按 0 处理）
     fileprivate func configPageView() {
-        if shouldLazyLoadListView() {
-            guard let pageView = getPageView() else { return }
-            let width: CGFloat = pageView.frame.width
-            let height: CGFloat = pageView.frame.height
-            if let segmentedView = delegate.segmentedView?(in: self) {
-                let segmentedHeight = segmentedView.frame.height
-                listContainerView.frame = CGRect(x: 0, y: segmentedHeight, width: width, height: height - segmentedHeight)
-                pageView.addSubview(segmentedView)
-                pageView.addSubview(listContainerView)
-            }
+        guard shouldLazyLoadListView(), let pageView = getPageView() else { return }
+        let width = pageView.frame.width
+        let height = pageView.frame.height
+        let segmentedView = delegate.segmentedView?(in: self)
+        let segmentedHeight = segmentedView?.frame.height ?? 0
+        if let segmentedView {
+            pageView.addSubview(segmentedView)
         }
+        listContainerView.frame = CGRect(x: 0, y: segmentedHeight, width: width, height: height - segmentedHeight)
+        pageView.addSubview(listContainerView)
     }
     
     /// 自动查找当前页面中的横向滚动视图
