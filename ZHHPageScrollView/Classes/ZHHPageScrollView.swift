@@ -167,6 +167,15 @@ open class ZHHPageScrollView: UIView {
     // 懒加载时使用的容器
     open lazy var listContainerView: ZHHPageListContainerView = {
         let containerView = ZHHPageListContainerView(delegate: self, type: listContainerType)
+        // 横向分页拖动时自动暂停主表，避免斜滑带动整页上下滚
+        containerView.horizontalScrollStateChanged = { [weak self] isScrolling in
+            guard let self else { return }
+            if isScrolling {
+                self.horizonScrollViewWillBeginScroll()
+            } else {
+                self.horizonScrollViewDidEndedScroll()
+            }
+        }
         return containerView
     }()
     

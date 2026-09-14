@@ -41,10 +41,16 @@ extension ZHHPageTableView: UIGestureRecognizerDelegate {
     /// 手势开始前回调
     /// - Parameter gestureRecognizer: 当前准备开始识别的手势
     /// - Returns: `true` 表示允许开始识别，`false` 表示拦截
-    /// - Note: 优先走外部代理；外部未实现时默认允许开始识别
+    /// - Note: 优先走外部代理；外部未实现时默认仅竖滑主导才开始，避免与横向分页斜滑冲突
     open override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         if let result = gestureDelegate?.pageTableView?(self, gestureRecognizerShouldBegin: gestureRecognizer) {
             return result
+        }
+        // 默认方向锁：主表只认竖滑，横向交给 listContainer / horizontalScrollViewList
+        if gestureRecognizer === panGestureRecognizer,
+           let pan = gestureRecognizer as? UIPanGestureRecognizer {
+            let velocity = pan.velocity(in: self)
+            return abs(velocity.y) >= abs(velocity.x)
         }
         return true
     }
