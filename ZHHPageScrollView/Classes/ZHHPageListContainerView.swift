@@ -1,9 +1,9 @@
 //
 //  ZHHPageListContainerView.swift
-//  ZHHPageScrollViewSwift
+//  ZHHPageScrollView
 //
-//  Created by QuintGao on 2019/3/13.
-//  Copyright © 2019 QuintGao. All rights reserved.
+//  Created by 桃色三岁 on 04/04/2026.
+//  Copyright (c) 2026 桃色三岁. All rights reserved.
 //
 
 import UIKit
@@ -51,16 +51,10 @@ open class ZHHPageListContainerCollectionView: UICollectionView, UIGestureRecogn
     /// 手势决策代理，允许外部接管手势策略
     open weak var gestureDelegate: ZHHPageListContainerScrollViewGestureDelegate?
     
-    /// 手势开始前判断：优先走外部代理，其次横滑方向锁 / 嵌套边界 / 侧滑返回
+    /// 手势开始前判断：优先走外部代理，其次嵌套边界 / 侧滑返回（对齐 GK，不做 velocity 方向锁）
     public override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         if let result = gestureDelegate?.pageListContainerScrollView?(self, gestureRecognizerShouldBegin: gestureRecognizer) {
             return result
-        }
-        // 默认方向锁：横向分页只认横滑，竖滑交给主表
-        if gestureRecognizer === panGestureRecognizer,
-           let pan = gestureRecognizer as? UIPanGestureRecognizer {
-            let velocity = pan.velocity(in: self)
-            if abs(velocity.x) <= abs(velocity.y) { return false }
         }
         if isNestEnabled, shouldBlockNestPanGesture(gestureRecognizer, in: self) {
             return false
@@ -139,6 +133,8 @@ open class ZHHPageListContainerView: UIView {
     }
     /// 横向分页拖动开始/结束（`true` 开始，`false` 结束），供外层暂停/恢复主表滚动
     public var horizontalScrollStateChanged: ((Bool) -> Void)?
+    /// 是否已向外通知「横向滚动中」，用于 cancelled / 异常结束时避免漏发 ended
+    private var isHorizontalScrollActive = false
     /// 已经加载过的列表字典。key是index，value是对应的列表
     open var validListDict = [Int: ZHHPageListViewDelegate]()
     /// 滚动切换的时候，滚动距离超过一页的多少百分比，就触发列表的初始化。默认0.01（即列表显示了一点就触发加载）。范围0~1，开区间不包括0和1
@@ -551,7 +547,7 @@ extension ZHHPageListContainerView: UICollectionViewDataSource, UICollectionView
     
     /// 开始拖拽时处理滑动中断状态恢复，并通知外层暂停主表滚动
     public func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
-        horizontalScrollStateChanged?(true)
+        notifyHorizontalScrollStateChanged(true)
         restoreAppearanceTransitionIfNeeded()
     }
     
@@ -559,14 +555,19 @@ extension ZHHPageListContainerView: UICollectionViewDataSource, UICollectionView
     public func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
         if !decelerate {
             restoreAppearanceTransitionIfNeeded()
-            horizontalScrollStateChanged?(false)
+            notifyHorizontalScrollStateChanged(false)
         }
     }
 
     /// 减速结束时恢复主表滚动能力
     public func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
         restoreAppearanceTransitionIfNeeded()
-        horizontalScrollStateChanged?(false)
+        notifyHorizontalScrollStateChanged(false)
+    }
+
+    /// 动画滚动结束时同样补发 ended，避免 isScrollEnabled 卡在 false
+    public func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
+        notifyHorizontalScrollStateChanged(false)
     }
 }
 
@@ -597,6 +598,19 @@ private extension ZHHPageListContainerView {
             scrollView.gestureDelegate = gestureDelegate
         }
     }
+
+    /// 去重通知横向滚动开始/结束，防止漏发 ended 导致主表 isScrollEnabled 卡死
+    func notifyHorizontalScrollStateChanged(_ isScrolling: Bool) {
+        if isScrolling {
+            guard !isHorizontalScrollActive else { return }
+            isHorizontalScrollActive = true
+            horizontalScrollStateChanged?(true)
+        } else {
+            guard isHorizontalScrollActive else { return }
+            isHorizontalScrollActive = false
+            horizontalScrollStateChanged?(false)
+        }
+    }
 }
 
 open class ZHHPageListContainerScrollView: UIScrollView, UIGestureRecognizerDelegate {
@@ -605,16 +619,10 @@ open class ZHHPageListContainerScrollView: UIScrollView, UIGestureRecognizerDele
     /// 手势决策代理，允许外部接管手势策略
     open weak var gestureDelegate: ZHHPageListContainerScrollViewGestureDelegate?
     
-    /// 手势开始前判断：优先走外部代理，其次横滑方向锁 / 嵌套边界 / 侧滑返回
+    /// 手势开始前判断：优先走外部代理，其次嵌套边界 / 侧滑返回（对齐 GK，不做 velocity 方向锁）
     public override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         if let result = gestureDelegate?.pageListContainerScrollView?(self, gestureRecognizerShouldBegin: gestureRecognizer) {
             return result
-        }
-        // 默认方向锁：横向分页只认横滑，竖滑交给主表
-        if gestureRecognizer === panGestureRecognizer,
-           let pan = gestureRecognizer as? UIPanGestureRecognizer {
-            let velocity = pan.velocity(in: self)
-            if abs(velocity.x) <= abs(velocity.y) { return false }
         }
         if isNestEnabled, shouldBlockNestPanGesture(gestureRecognizer, in: self) {
             return false

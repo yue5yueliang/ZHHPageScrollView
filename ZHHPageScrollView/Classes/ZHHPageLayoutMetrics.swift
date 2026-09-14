@@ -2,8 +2,8 @@
 //  ZHHPageLayoutMetrics.swift
 //  ZHHPageScrollView
 //
-//  Created by 桃色三岁 on 2020/5/10.
-//  Copyright © 2020 桃色三岁. All rights reserved.
+//  Created by 桃色三岁 on 04/04/2026.
+//  Copyright (c) 2026 桃色三岁. All rights reserved.
 //
 
 import UIKit

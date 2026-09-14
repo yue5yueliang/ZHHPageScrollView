@@ -13,7 +13,7 @@ import ZHHPageScrollView
 final class ExampleDemoViewModel {
 
     /// 与 JXSegmentedView 标题一一对应，同时决定横向列表页数
-    let segmentedTitles = ["列表一", "列表二"]
+    let segmentedTitles = ["推荐", "热门", "关注", "附近", "最新"]
     /// 每个子列表展示的行数（演示用）
     let listRowCount = 40
     /// 主表头高度，需与 `headerView(in:)` 中 frame 一致

@@ -1,9 +1,9 @@
 //
 //  ZHHPageTableView.swift
-//  ZHHPageScrollViewSwift
+//  ZHHPageScrollView
 //
-//  Created by QuintGao on 2019/2/20.
-//  Copyright © 2019 QuintGao. All rights reserved.
+//  Created by 桃色三岁 on 04/04/2026.
+//  Copyright (c) 2026 桃色三岁. All rights reserved.
 //
 
 import UIKit
@@ -41,16 +41,10 @@ extension ZHHPageTableView: UIGestureRecognizerDelegate {
     /// 手势开始前回调
     /// - Parameter gestureRecognizer: 当前准备开始识别的手势
     /// - Returns: `true` 表示允许开始识别，`false` 表示拦截
-    /// - Note: 优先走外部代理；外部未实现时默认仅竖滑主导才开始，避免与横向分页斜滑冲突
+    /// - Note: 对齐 GKPageTableView——有代理走代理，否则默认允许；不做 velocity 方向锁
     open override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         if let result = gestureDelegate?.pageTableView?(self, gestureRecognizerShouldBegin: gestureRecognizer) {
             return result
-        }
-        // 默认方向锁：主表只认竖滑，横向交给 listContainer / horizontalScrollViewList
-        if gestureRecognizer === panGestureRecognizer,
-           let pan = gestureRecognizer as? UIPanGestureRecognizer {
-            let velocity = pan.velocity(in: self)
-            return abs(velocity.y) >= abs(velocity.x)
         }
         return true
     }

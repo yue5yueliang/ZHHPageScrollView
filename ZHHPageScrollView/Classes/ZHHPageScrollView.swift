@@ -1,9 +1,9 @@
 //
 //  ZHHPageScrollView.swift
-//  ZHHPageScrollViewSwift
+//  ZHHPageScrollView
 //
-//  Created by QuintGao on 2019/2/20.
-//  Copyright © 2019 QuintGao. All rights reserved.
+//  Created by 桃色三岁 on 04/04/2026.
+//  Copyright (c) 2026 桃色三岁. All rights reserved.
 //
 
 import UIKit
@@ -366,9 +366,9 @@ open class ZHHPageScrollView: UIView {
         mainTableView.isScrollEnabled = false
     }
     
-    /// 横向滚动结束时恢复主表滚动能力
+    /// 横向滚动结束时恢复主表滚动能力（尊重 isMainScrollDisabled）
     public func horizonScrollViewDidEndedScroll() {
-        mainTableView.isScrollEnabled = true
+        mainTableView.isScrollEnabled = !isMainScrollDisabled
     }
     
     public func scrollToOriginalPoint(_ animated: Bool? = true) {
