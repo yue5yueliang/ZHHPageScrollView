@@ -36,14 +36,34 @@
 
 ## 安装
 
+### Swift Package Manager（推荐）
+
+在 Xcode：**File → Add Package Dependencies…**，填入：
+
+```text
+https://github.com/yue5yueliang/ZHHPageScrollView.git
+```
+
+或在 `Package.swift` 中：
+
+```swift
+.package(url: "https://github.com/yue5yueliang/ZHHPageScrollView.git", from: "0.0.5")
+```
+
+依赖该产品：
+
+```swift
+.product(name: "ZHHPageScrollView", package: "ZHHPageScrollView")
+```
+
 ### CocoaPods
 
-在 `Podfile` 中添加：
+> 说明：CocoaPods trunk 暂不推送新版本；已有工程可继续用本地 path / 已发布的旧版本。新集成优先使用 SPM。
+
+在 `Podfile` 中添加（历史用法）：
 
 ```ruby
-pod 'ZHHPageScrollView', '~> 0.0.1'
-# 或指定版本
-# pod 'ZHHPageScrollView', '0.0.1'
+pod 'ZHHPageScrollView', '~> 0.0.5'
 ```
 
 若**本地调试本仓库**，可在 Example 同级或按需调整路径：
