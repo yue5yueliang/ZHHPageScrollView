@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'ZHHPageScrollView'
-  s.version          = '0.0.4'
+  s.version          = '0.0.5'
   s.summary          = '分页联动滚动容器：主表头、分段与多子列表一体滚动，支持吸顶与懒加载。'
   s.description      = <<-DESC
 以「分页滚动容器」整合主表头、分段栏与多个子列表（UITableView / UICollectionView 等）的纵向联动；

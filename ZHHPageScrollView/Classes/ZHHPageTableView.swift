@@ -22,6 +22,12 @@ open class ZHHPageTableView: UITableView {
     /// 外部手势代理，优先级高于内部默认手势处理逻辑
     open weak var gestureDelegate: ZHHPageTableViewGestureDelegate?
     
+    /// 竖滑时是否取消 `UIControl` 跟踪，交给主表滚动
+    ///
+    /// 头部按钮区常开 `delaysContentTouches = false` 以即时高亮；默认 `true` 时，
+    /// 在控件上竖滑会取消按钮跟踪并触发主表滚动（如下拉刷新）。不需要时设为 `false`。
+    open var cancelsTouchesInControlsWhenDragging: Bool = true
+    
     /// 横向滚动列表集合，用于识别并规避横竖滑动手势冲突
     open var horizontalScrollViewList: [UIScrollView]? {
         didSet {
@@ -32,6 +38,25 @@ open class ZHHPageTableView: UITableView {
     
     /// 横向列表对象标识缓存，用于快速判断手势视图是否属于横向列表
     private var horizontalScrollViewIdentifierSet = Set<ObjectIdentifier>()
+
+    public override init(frame: CGRect, style: UITableView.Style) {
+        super.init(frame: frame, style: style)
+        // 允许滚动取消控件跟踪（与 cancelsTouchesInControlsWhenDragging 配合）
+        canCancelContentTouches = true
+    }
+
+    public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        canCancelContentTouches = true
+    }
+
+    /// 控件上开始拖拽时取消按钮跟踪，让主表接管竖滑
+    open override func touchesShouldCancel(in view: UIView) -> Bool {
+        if cancelsTouchesInControlsWhenDragging, view is UIControl {
+            return true
+        }
+        return super.touchesShouldCancel(in: view)
+    }
 }
 
 // MARK: - UIGestureRecognizerDelegate
